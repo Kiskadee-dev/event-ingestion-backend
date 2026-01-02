@@ -1,16 +1,16 @@
+from enum import Enum as PythonEnum
+
 from sqlalchemy import (
-    Boolean,
     Column,
-    ForeignKey,
+    DateTime,
+    Enum,
     Integer,
     String,
-    DateTime,
     func,
-    Enum,
 )
 from sqlalchemy.dialects.postgresql import JSONB
+
 from database import Base
-from enum import Enum as PythonEnum
 
 
 class StatusTypes(str, PythonEnum):
