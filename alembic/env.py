@@ -1,10 +1,10 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config, pool, create_engine
+from sqlalchemy import pool, create_engine
 
 from alembic import context
 from database import Base
-from os import getenv
+from config import get_url
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -25,16 +25,6 @@ target_metadata = Base.metadata
 # can be acquired:
 # my_important_option = config.get_main_option("my_important_option")
 # ... etc.
-
-
-def get_url() -> str:
-    return "postgresql://{username}:{password}@{address}:{port}/{dbname}".format(
-        username=getenv("POSTGRES_USER"),
-        password=getenv("POSTGRES_PW"),
-        address=getenv("POSTGRES_ADDRESS", "localhost"),
-        port=getenv("POSTGRES_PORT", 5432),
-        dbname=getenv("POSTGRES_DB"),
-    )
 
 
 def run_migrations_offline() -> None:
