@@ -1,6 +1,6 @@
 from typing import Annotated, Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -18,15 +18,21 @@ router = APIRouter(
 
 @router.get("/{event_id}")
 async def get_event(event_id: int, db: Session = Depends(get_db)):
-    event = db.get(Event, id)
+    event = db.get(Event, event_id)
     if not event:
         raise HTTPException(status_code=404, detail="Event not found.")
     return event
 
 
 @router.get("/")
-async def list_events(db: Session = Depends(get_db)) -> list[EventSerializer]:
-    events = db.query(Event).all()
+async def list_events(
+    db: Session = Depends(get_db),
+    limit: int = Query(default=50, ge=1, le=1000),
+    offset: int = Query(default=0, ge=0),
+) -> list[EventSerializer]:
+    events = (
+        db.query(Event).order_by(Event.created_at.desc()).offset(offset).limit(limit)
+    ).all()
 
     event_list: list[EventSerializer] = [
         EventSerializer(
