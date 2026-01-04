@@ -102,7 +102,7 @@ async def post_event(
         if existing is None:
             raise
 
-        event = db.query(Event).filter(Event.id == existing.event_id).first()
+        event = existing.event
         if event.payload != data.payload:
             raise HTTPException(
                 status_code=409,

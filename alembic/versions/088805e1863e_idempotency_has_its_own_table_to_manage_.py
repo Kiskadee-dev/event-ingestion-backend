@@ -29,7 +29,12 @@ def upgrade() -> None:
         "idempotency_keys",
         sa.Column("key", sa.String(), nullable=False),
         sa.Column("scope", sa.String(), nullable=False),
-        sa.Column("event_id", sa.Integer(), nullable=False),
+        sa.Column(
+            "event_id",
+            sa.Integer(),
+            sa.ForeignKey("events.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
         sa.PrimaryKeyConstraint("key", "scope"),
     )

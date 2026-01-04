@@ -4,7 +4,7 @@ from typing import Optional
 
 from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, func
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 
@@ -31,6 +31,9 @@ class Event(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
     )
+    idempotency_keys = relationship(
+        "IdempotencyKey", back_populates="event", cascade="all, delete-orphan"
+    )
 
 
 class IdempotencyKey(Base):
@@ -41,3 +44,4 @@ class IdempotencyKey(Base):
     expires_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, index=True
     )
+    event = relationship("Event", back_populates="idempotency_keys")
