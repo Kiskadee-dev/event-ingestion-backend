@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 class PostEventIN(BaseModel):
     payload: dict[str, Any]
-    event_meta: Optional[str] = None
+    event_meta: Optional[dict] = None
 
 
 class PostEventOUT(BaseModel):
@@ -19,5 +19,4 @@ class EventSerializer(BaseModel):
     status: str
     payload: dict
     created_at: datetime
-    idempotency_key: Optional[str] = None
     event_meta: Optional[dict] = None
