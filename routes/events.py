@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 from config import get_expires_at
 from database import get_db
 from models import Event, IdempotencyKey
-from serializers import EventSerializer, PostEventIN, PostEventOUT
+from serializers import EventSerializer, PostEventIN, PostEventOUT, PatchEventIN
+from models import StatusTypes
 
 router = APIRouter(
     prefix="/events",
@@ -113,3 +114,35 @@ async def post_event(
         return JSONResponse(
             PostEventOUT(id=event.id, status=event.status).model_dump(), status_code=200
         )
+
+
+ALLOWED_TRANSITIONS = {
+    StatusTypes.received: [StatusTypes.validated, StatusTypes.rejected],
+    StatusTypes.validated: [StatusTypes.archived],
+    StatusTypes.rejected: [StatusTypes.archived],
+}
+
+ALLOWED_FIELDS = ["status", "event_meta", "error_reason", "processed_at"]
+
+
+@router.patch("/{event_id}", response_model=EventSerializer)
+async def patch_event(event_id: int, data: PatchEventIN, db: Session = Depends(get_db)):
+    with db.begin():
+        event = db.get(Event, event_id)
+        if not event:
+            raise HTTPException(status_code=404, detail="Event not found.")
+        assert event is not None
+        payload = data.model_dump(exclude_unset=True)
+
+        if (
+            data.status is not None
+            and data.status not in ALLOWED_TRANSITIONS[event.status]
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid status transition {event.status} ==> {data.status}",
+            )
+        for k, v in payload.items():
+            if k in ALLOWED_FIELDS:
+                setattr(event, k, v)
+    return event
